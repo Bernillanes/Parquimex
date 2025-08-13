@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ParquiMex</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #fff;
+        }
+        
+        .container {
+            max-width: 100%;
+            width: 400px;
+            margin: 0 auto;
+            padding: 20px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .logo {
+            font-size: 48px;
+            color: #37a9a2;
+            font-weight: bold;
+            margin-bottom: 40px;
+            margin-top: 20px;
+        }
+        
+        .title {
+            font-size: 26px;
+            color: #2d6b67;
+            margin-bottom: 20px;
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            color: #1d4542;
+            margin-bottom: 20px;
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #d4e6e5;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background-color: #37a9a2;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+        
+        .btn:hover {
+            background-color: #2d8f89;
+        }
+        
+        .link {
+            color: #37a9a2;
+            text-decoration: underline;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        
+        .footer {
+            margin-top: auto;
+            font-size: 14px;
+            color: #555;
+            display: flex;
+            justify-content: space-between;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .map-container {
+            width: 100%;
+            height: 300px;
+            background-color: #e4f7f5;
+            border-radius: 12px;
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .map-grid {
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+        }
+        
+        .map-grid::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(to right, #cce9e5 1px, transparent 1px),
+                linear-gradient(to bottom, #cce9e5 1px, transparent 1px);
+            background-size: 12.5% 12.5%;
+        }
+        
+        .parking-marker {
+            width: 30px;
+            height: 40px;
+            background-color: #37a9a2;
+            border-radius: 50% 50% 0 50%;
+            transform: rotate(-45deg);
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .parking-marker::after {
+            content: 'P';
+            color: white;
+            font-weight: bold;
+            transform: rotate(45deg);
+            font-size: 16px;
+        }
+        
+        .marker-large {
+            width: 50px;
+            height: 60px;
+            z-index: 10;
+        }
+        
+        .marker-large::after {
+            font-size: 22px;
+        }
+        
+        .search-box {
+            width: 100%;
+            padding: 12px;
+            padding-left: 40px;
+            margin-bottom: 20px;
+            border: 1px solid #d4e6e5;
+            border-radius: 20px;
+            font-size: 16px;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="%2337a9a2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>');
+            background-repeat: no-repeat;
+            background-position: 12px center;
+        }
+        
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            border: 1px solid #d4e6e5;
+        }
+        
+        .privacy-content {
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+        
+        .privacy-content h3 {
+            color: #2d6b67;
+            margin-bottom: 15px;
+        }
+        
+        .privacy-content ol {
+            padding-left: 20px;
+        }
+        
+        .privacy-content li {
+            margin-bottom: 15px;
+        }
+        
+        .privacy-content strong {
+            color: #2d6b67;
+        }
+        
+        .update-date {
+            margin-top: 20px;
+            color: #555;
+            font-style: italic;
+        }
+        
+        /* Hide all screens initially */
+        #login-screen, #map-screen, #search-screen, #privacy-screen {
+            display: none;
+        }
+        
+        /* Show the active screen */
+        .active {
+            display: block !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Login Screen -->
+        <div id="login-screen" class="active">
+            <div class="logo">ParquiMex</div>
+            <h2 class="title">Inicia sesión para acceder a tus estacionamientos favoritos</h2>
+            
+            <label for="email">Correo electrónico</label>
+            <input type="email" id="email" class="input-field" placeholder="">
+            
+            <label for="password">Contraseña</label>
+            <input type="password" id="password" class="input-field" placeholder="">
+            
+            <div class="checkbox-container">
+                <input type="checkbox" id="show-password" class="checkbox">
+                <label for="show-password">Mostrar contraseña</label>
+            </div>
+            
+            <button class="btn" onclick="showMapScreen()">Iniciar sesión</button>
+            
+            <p>¿No tienes cuenta? <a href="#" class="link" onclick="alert('Registro no implementado en esta demo')">Regístrate aquí</a></p>
+            
+            <div class="footer">
+                <span class="link" onclick="showPrivacyScreen()">Privacidad y políticas</span>
+                <span class="link" onclick="alert('Soporte no implementado en esta demo')">Soporte técnico</span>
+            </div>
+            
+            <p style="text-align: center; margin-top: 20px;">© ParquiMex. Todos los derechos reservados</p>
+        </div>
+        
+        <!-- Map Screen -->
+        <div id="map-screen">
+            <div class="logo">ParquiMex</div>
+            
+            <div class="search-box" onclick="showSearchScreen()">Buscar ubicación</div>
+            
+            <div class="map-container">
+                <div class="map-grid"></div>
+                <div class="parking-marker marker-large" style="top: 120px; left: 180px;"></div>
+                <div class="parking-marker" style="top: 60px; left: 280px;"></div>
+                <div class="parking-marker" style="top: 200px; left: 80px;"></div>
+                <div class="parking-marker" style="top: 220px; left: 300px;"></div>
+            </div>
+            
+            <div class="footer">
+                <span class="link" onclick="showLoginScreen()">Iniciar sesión</span>
+                <span class="link" onclick="showPrivacyScreen()">Privacidad y políticas</span>
+            </div>
+            
+            <p style="text-align: center; margin-top: 20px;">© ParquiMex. Todos los derechos reservados</p>
+        </div>
+        
+        <!-- Search Screen -->
+        <div id="search-screen">
+            <div class="logo">ParquiMex</div>
+            
+            <h2 class="title">Encuentra Estacionamiento Cerca de Ti</h2>
+            
+            <div style="display: flex; margin-bottom: 20px;">
+                <input type="text" class="input-field" style="margin-right: 10px; margin-bottom: 0;" placeholder="Buscar locación">
+                <button class="btn" style="width: auto; margin-bottom: 0;">Buscar</button>
+            </div>
+            
+            <div class="map-container" style="height: 200px;">
+                <div class="map-grid"></div>
+                <div class="parking-marker marker-large" style="top: 70px; left: 140px;"></div>
+                <div class="parking-marker" style="top: 40px; left: 220px;"></div>
+                <div class="parking-marker" style="top: 100px; left: 60px;"></div>
+                <div class="parking-marker" style="top: 30px; left: 100px;"></div>
+                <div class="parking-marker" style="top: 120px; left: 180px;"></div>
+                <div class="parking-marker" style="top: 80px; left: 230px;"></div>
+            </div>
+            
+            <button class="btn" onclick="showMapScreen()">Encontrar Parking</button>
+            
+            <div class="footer">
+                <span class="link" onclick="showLoginScreen()">Iniciar sesión</span>
+                <span class="link" onclick="showPrivacyScreen()">Privacidad y políticas</span>
+            </div>
+            
+            <p style="text-align: center; margin-top: 20px;">© ParquiMex. Todos los derechos reservados</p>
+        </div>
+        
+        <!-- Privacy Policy Screen -->
+        <div id="privacy-screen">
+            <div class="logo">ParquiMex</div>
+            
+            <h2 class="title">Privacidad y Políticas</h2>
+            
+            <div class="privacy-content">
+                <h3>Política de Privacidad</h3>
+                <ol>
+                    <li><strong>Recopilación de datos:</strong> ParquiMex recopila datos de ubicación, correo electrónico y nombre de usuario para brindar una mejor experiencia de uso.</li>
+                    <li><strong>Uso de la información:</strong> La información recopilada se usa para localizar estacionamientos cercanos, enviar notificaciones y mejorar nuestros servicios.</li>
+                    <li><strong>Protección de datos:</strong> Tu información está protegida mediante sistemas de seguridad encriptada y no será compartida con terceros sin tu consentimiento.</li>
+                    <li><strong>Derechos del usuario:</strong> Puedes acceder, modificar o eliminar tus datos personales en cualquier momento desde la configuración de tu cuenta.</li>
+                    <li><strong>Cookies:</strong> Utilizamos cookies para mejorar la funcionalidad de la app y ofrecerte una experiencia personalizada.</li>
+                </ol>
+                
+                <p class="update-date">Última actualización: 09 de mayo de 2025</p>
+            </div>
+            
+            <div class="footer">
+                <span class="link" onclick="showLoginScreen()">Iniciar sesión</span>
+                <span class="link" onclick="showPrivacyScreen()">Privacidad y políticas</span>
+            </div>
+            
+            <p style="text-align: center; margin-top: 20px;">© ParquiMex. Todos los derechos reservados</p>
+        </div>
+    </div>
+
+    <script>
+        function showLoginScreen() {
+            document.getElementById('login-screen').classList.add('active');
+            document.getElementById('map-screen').classList.remove('active');
+            document.getElementById('search-screen').classList.remove('active');
+            document.getElementById('privacy-screen').classList.remove('active');
+        }
+        
+        function showMapScreen() {
+            document.getElementById('login-screen').classList.remove('active');
+            document.getElementById('map-screen').classList.add('active');
+            document.getElementById('search-screen').classList.remove('active');
+            document.getElementById('privacy-screen').classList.remove('active');
+        }
+        
+        function showSearchScreen() {
+            document.getElementById('login-screen').classList.remove('active');
+            document.getElementById('map-screen').classList.remove('active');
+            document.getElementById('search-screen').classList.add('active');
+            document.getElementById('privacy-screen').classList.remove('active');
+        }
+        
+        function showPrivacyScreen() {
+            document.getElementById('login-screen').classList.remove('active');
+            document.getElementById('map-screen').classList.remove('active');
+            document.getElementById('search-screen').classList.remove('active');
+            document.getElementById('privacy-screen').classList.add('active');
+        }
+        
+        // Show password functionality
+        document.getElementById('show-password').addEventListener('change', function() {
+            const passwordField = document.getElementById('password');
+            if (this.checked) {
+                passwordField.type = 'text';
+            } else {
+                passwordField.type = 'password';
+            }
+        });
+    </script>
+</body>
+</html>
